@@ -1,0 +1,351 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.ide{display:grid;grid-template-columns:210px 1fr;grid-template-rows:auto auto 1fr auto;gap:0;border:0.5px solid #534AB7;border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.toolbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:0.5px solid #534AB7;background:#26215C}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:#D85A30;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:#fff;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:500;color:#CECBF6;letter-spacing:0.02em}
+.logo-sub{font-size:10px;color:#7F77DD;margin-top:1px}
+.lv-badge{background:#D85A30;color:#fff;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;letter-spacing:0.05em}
+.toolbar-right{margin-left:auto;display:flex;gap:6px}
+.toolbar button{font-size:12px;padding:4px 10px;border:0.5px solid #534AB7;border-radius:var(--border-radius-md);background:transparent;color:#CECBF6;cursor:pointer}
+.toolbar button:hover{background:#3C3489}
+.toolbar button.run{background:#D85A30;color:#fff;border-color:#993C1D;font-weight:500}
+.toolbar button.run:hover{background:#993C1D}
+.immunity-bar{grid-column:1/-1;background:#3C3489;padding:5px 14px;font-size:11px;color:#AFA9EC;border-bottom:0.5px solid #534AB7;display:flex;align-items:center;gap:8px}
+.immunity-bar b{color:#EF9F27}
+.flame{display:inline-block;width:8px;height:8px;background:#D85A30;border-radius:50%;margin-right:2px}
+.glyph-panel{border-right:0.5px solid var(--color-border-tertiary);padding:8px;overflow-y:auto;max-height:420px;background:var(--color-background-secondary)}
+.glyph-section{font-size:10px;font-weight:500;color:#7F77DD;text-transform:uppercase;letter-spacing:0.07em;padding:7px 4px 3px}
+.glyph-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:42px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;margin:2px;background:var(--color-background-primary);transition:background 0.1s;position:relative}
+.glyph-btn:hover{background:#EEEDFE;border-color:#534AB7}
+.glyph-sym{font-size:17px;line-height:1}
+.glyph-lbl{font-size:9px;color:var(--color-text-tertiary);margin-top:1px;line-height:1}
+.glyph-btn.immune{border-color:#D85A30}
+.glyph-btn.immune .glyph-lbl{color:#993C1D}
+.glyph-btn.immune:hover{background:#FAECE7}
+.editor-area{display:flex;flex-direction:column;background:var(--color-background-primary)}
+.editor-header{padding:6px 12px;font-size:11px;color:#7F77DD;background:#EEEDFE;border-bottom:0.5px solid #AFA9EC;display:flex;align-items:center;gap:6px}
+.code-editor{flex:1;min-height:220px;padding:14px;font-size:24px;line-height:2;border:none;outline:none;resize:none;background:var(--color-background-primary);color:var(--color-text-primary);font-family:serif}
+.output-panel{grid-column:1/-1;border-top:0.5px solid #534AB7}
+.output-tabs{display:flex;background:#26215C}
+.output-tab{font-size:12px;padding:6px 14px;cursor:pointer;color:#7F77DD;border-bottom:2px solid transparent}
+.output-tab.active{color:#CECBF6;border-bottom-color:#D85A30}
+.output-body{padding:10px 14px;font-size:13px;min-height:90px;max-height:200px;overflow-y:auto;font-family:var(--font-mono);white-space:pre-wrap;color:var(--color-text-primary)}
+.output-body.err{color:var(--color-text-danger)}
+.level-indicator{display:flex;gap:3px;align-items:center;margin-left:auto}
+.star{width:10px;height:10px;background:#EF9F27;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.tok-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.tok-glyph{font-size:18px;width:28px;text-align:center}
+.badge{padding:1px 7px;border-radius:10px;font-size:10px;font-weight:500;white-space:nowrap}
+.b-det{background:#FAEEDA;color:#633806}
+.b-keyword{background:#EEEDFE;color:#3C3489}
+.b-op{background:#E1F5EE;color:#085041}
+.b-literal{background:#E6F1FB;color:#0C447C}
+.b-ident{background:#F1EFE8;color:#444441}
+.b-immune{background:#FAECE7;color:#712B13}
+.tok-val{color:var(--color-text-secondary);font-family:var(--font-mono);margin-left:auto;opacity:0.6}
+.flame-animate{display:inline-block;animation:flicker 1.2s ease-in-out infinite alternate}
+@keyframes flicker{0%{opacity:1;transform:scale(1)}100%{opacity:0.7;transform:scale(0.95)}}
+</style>
+
+<h2 class="sr-only">Horus — a hieroglyphic programming language powered by the Black Flame Dragon LV8</h2>
+
+<div class="ide">
+
+<div class="toolbar">
+  <div class="logo">
+    <div class="logo-icon"><span class="flame-animate">𓅃</span></div>
+    <div>
+      <div class="logo-text">HORUS <span class="lv-badge">LV 8</span></div>
+      <div class="logo-sub">the black flame programming language</div>
+    </div>
+  </div>
+  <div class="toolbar-right">
+    <button onclick="clearEditor()">clear</button>
+    <button onclick="loadEx('hello')">hello world</button>
+    <button onclick="loadEx('math')">atk/def math</button>
+    <button onclick="loadEx('loop')">summon loop</button>
+    <button onclick="loadEx('immune')">immunity demo</button>
+    <button class="run" onclick="runCode()">▶ activate</button>
+  </div>
+</div>
+
+<div class="immunity-bar">
+  <span class="flame"></span>
+  <span><b>LV8 rule:</b> variables declared with 𓂀 (the Eye of Horus) are <b>spell-immune</b> — they cannot be reassigned by 𓌻. Like Horus LV8, they negate spell card effects.</span>
+  <div class="level-indicator">
+    <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+    <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+  </div>
+</div>
+
+<div class="glyph-panel">
+  <div class="glyph-section">𓅃 summon / output</div>
+  <div class="glyph-btn" onclick="ins('𓅃')" title="summon to field">
+    <span class="glyph-sym">𓅃</span><span class="glyph-lbl">summon</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓇳')" title="Ra — stdout">
+    <span class="glyph-sym">𓇳</span><span class="glyph-lbl">stdout</span>
+  </div>
+
+  <div class="glyph-section">type determinatives</div>
+  <div class="glyph-btn immune" onclick="ins('𓂀')" title="Eye of Horus — const/immune">
+    <span class="glyph-sym">𓂀</span><span class="glyph-lbl">immune</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓈖')">
+    <span class="glyph-sym">𓈖</span><span class="glyph-lbl">number</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓇋')">
+    <span class="glyph-sym">𓇋</span><span class="glyph-lbl">string</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓉐')">
+    <span class="glyph-sym">𓉐</span><span class="glyph-lbl">array</span>
+  </div>
+
+  <div class="glyph-section">operators (spell cards)</div>
+  <div class="glyph-btn" onclick="ins('𓌻')">
+    <span class="glyph-sym">𓌻</span><span class="glyph-lbl">assign</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓂧')">
+    <span class="glyph-sym">𓂧</span><span class="glyph-lbl">+ atk</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓌀')">
+    <span class="glyph-sym">𓌀</span><span class="glyph-lbl">- def</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓇯')">
+    <span class="glyph-sym">𓇯</span><span class="glyph-lbl">× power</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓌙')">
+    <span class="glyph-sym">𓌙</span><span class="glyph-lbl">÷ split</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓏤')">
+    <span class="glyph-sym">𓏤</span><span class="glyph-lbl">equals</span>
+  </div>
+
+  <div class="glyph-section">control (trap cards)</div>
+  <div class="glyph-btn" onclick="ins('𓆑')">
+    <span class="glyph-sym">𓆑</span><span class="glyph-lbl">if</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓆓')">
+    <span class="glyph-sym">𓆓</span><span class="glyph-lbl">else</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓂋')">
+    <span class="glyph-sym">𓂋</span><span class="glyph-lbl">loop</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓅓')">
+    <span class="glyph-sym">𓅓</span><span class="glyph-lbl">end</span>
+  </div>
+
+  <div class="glyph-section">cartouche (namespace)</div>
+  <div class="glyph-btn" onclick="ins('𓋹')">
+    <span class="glyph-sym">𓋹</span><span class="glyph-lbl">open</span>
+  </div>
+  <div class="glyph-btn" onclick="ins('𓍹')">
+    <span class="glyph-sym">𓍹</span><span class="glyph-lbl">close</span>
+  </div>
+
+  <div class="glyph-section">literals</div>
+  <div class="glyph-btn" onclick="ins('1')"><span class="glyph-sym" style="font-size:14px">1</span></div>
+  <div class="glyph-btn" onclick="ins('2')"><span class="glyph-sym" style="font-size:14px">2</span></div>
+  <div class="glyph-btn" onclick="ins('3')"><span class="glyph-sym" style="font-size:14px">3</span></div>
+  <div class="glyph-btn" onclick="ins('8')"><span class="glyph-sym" style="font-size:14px">8</span></div>
+  <div class="glyph-btn" onclick="ins('3000')"><span class="glyph-sym" style="font-size:10px">3000</span></div>
+  <div class="glyph-btn" onclick="ins('&quot;')"><span class="glyph-sym" style="font-size:14px">"</span></div>
+
+  <div class="glyph-section">variables</div>
+  <div class="glyph-btn" onclick="ins('atk')"><span class="glyph-sym" style="font-size:10px">atk</span></div>
+  <div class="glyph-btn" onclick="ins('def')"><span class="glyph-sym" style="font-size:10px">def</span></div>
+  <div class="glyph-btn" onclick="ins('lv')"><span class="glyph-sym" style="font-size:10px">lv</span></div>
+  <div class="glyph-btn" onclick="ins('x')"><span class="glyph-sym" style="font-size:14px">x</span></div>
+  <div class="glyph-btn" onclick="ins('n')"><span class="glyph-sym" style="font-size:14px">n</span></div>
+  <div class="glyph-btn" onclick="ins('i')"><span class="glyph-sym" style="font-size:14px">i</span></div>
+</div>
+
+<div class="editor-area">
+  <div class="editor-header">
+    <span>𓅃 horus.hbl</span>
+    <span style="margin-left:auto;color:#D85A30;font-size:10px">black flame dragon — spell immunity active</span>
+  </div>
+  <textarea class="code-editor" id="editor" spellcheck="false" placeholder="&#10;  𓇳 𓇋 &quot;Hello, World&quot; 𓅃&#10;&#10;  summon your program..."></textarea>
+</div>
+
+<div class="output-panel">
+  <div class="output-tabs">
+    <div class="output-tab active" id="tab-out" onclick="sw('out')">duel log</div>
+    <div class="output-tab" id="tab-tok" onclick="sw('tok')">token field</div>
+    <div class="output-tab" id="tab-js" onclick="sw('js')">compiled spell</div>
+    <div class="output-tab" id="tab-ref" onclick="sw('ref')">card reference</div>
+  </div>
+  <div class="output-body" id="out-body">activate a card to see the duel log</div>
+  <div class="output-body" id="tok-body" style="display:none"></div>
+  <div class="output-body" id="js-body" style="display:none"></div>
+  <div class="output-body" id="ref-body" style="display:none"></div>
+</div>
+
+</div>
+
+<script>
+const G={
+  '𓅃':{t:'keyword',r:'print',   js:'__print'},
+  '𓇳':{t:'keyword',r:'ra',     js:'__ra'},
+  '𓂀':{t:'immune', r:'immune', js:'/*immune*/'},
+  '𓈖':{t:'det',    r:'number', js:'/*num*/'},
+  '𓇋':{t:'det',    r:'string', js:'/*str*/'},
+  '𓉐':{t:'det',    r:'array',  js:'/*arr*/'},
+  '𓌻':{t:'op',     r:'assign', js:'='},
+  '𓂧':{t:'op',     r:'add',    js:'+'},
+  '𓌀':{t:'op',     r:'sub',    js:'-'},
+  '𓇯':{t:'op',     r:'mul',    js:'*'},
+  '𓌙':{t:'op',     r:'div',    js:'/'},
+  '𓏤':{t:'op',     r:'eq',     js:'==='},
+  '𓆑':{t:'keyword',r:'if',     js:'if('},
+  '𓆓':{t:'keyword',r:'else',   js:'} else {'},
+  '𓂋':{t:'keyword',r:'loop',   js:'loop'},
+  '𓅓':{t:'keyword',r:'end',    js:'}'},
+  '𓋹':{t:'cart',   r:'open',   js:'{'},
+  '𓍹':{t:'cart',   r:'close',  js:'}'},
+};
+
+const EXES={
+  hello:'𓇳 𓇋 "Hello, World" 𓅃',
+  math: '𓈖 atk 𓌻 3000\n𓈖 def 𓌻 2500\n𓇳 𓈖 atk 𓂧 def 𓅃\n𓇳 𓈖 atk 𓇯 2 𓅃',
+  loop: '𓂋 𓈖 i 𓌻 0 8\n𓇳 𓈖 i 𓅃\n𓅓',
+  immune:'𓂀 lv 𓌻 8\n𓇳 𓈖 lv 𓅃\n𓂀 lv 𓌻 4\n𓇳 𓈖 lv 𓅃'
+};
+
+function ins(c){const e=document.getElementById('editor');const s=e.selectionStart;e.value=e.value.slice(0,s)+c+e.value.slice(e.selectionEnd);e.selectionStart=e.selectionEnd=s+c.length;e.focus();}
+function clearEditor(){document.getElementById('editor').value='';showOut('field cleared');}
+function loadEx(k){document.getElementById('editor').value=EXES[k];}
+function sw(t){['out','tok','js','ref'].forEach(x=>{document.getElementById(x+'-body').style.display=x===t?'block':'none';document.getElementById('tab-'+x).classList.toggle('active',x===t);});}
+
+function tokenize(src){
+  const toks=[];let i=0;
+  const immuneVars=new Set();
+  while(i<src.length){
+    if(/\s/.test(src[i])){i++;continue;}
+    if(G[src[i]]){toks.push({g:src[i],...G[src[i]]});i++;continue;}
+    if(src[i]==='"'){let j=i+1;while(j<src.length&&src[j]!=='"')j++;toks.push({g:src.slice(i,j+1),t:'literal',r:'string',js:src.slice(i,j+1)});i=j+1;continue;}
+    let num='';while(i<src.length&&/\d/.test(src[i]))num+=src[i++];
+    if(num){toks.push({g:num,t:'literal',r:'number',js:num});continue;}
+    let id='';while(i<src.length&&/[a-zA-Z_]/.test(src[i]))id+=src[i++];
+    if(id){toks.push({g:id,t:'ident',r:'name',js:id});continue;}
+    i++;
+  }
+  return toks;
+}
+
+function compile(toks){
+  const immuneVars=new Set();
+  let lines=['const __out=[];','const __print=v=>__out.push(String(v));'];
+  let i=0;
+  while(i<toks.length){
+    const t=toks[i];
+    if(t.r==='ra'){
+      i++;
+      const det=(toks[i]&&(toks[i].t==='det'||toks[i].t==='immune'))?toks[i++]:null;
+      const val=[];
+      while(i<toks.length&&toks[i].r!=='print'){val.push(toks[i].js);i++;}
+      if(toks[i]&&toks[i].r==='print')i++;
+      const expr=val.join(' ').replace(/\/\*\w+\*\//g,'').trim();
+      lines.push(`__out.push(String(${expr||'""'}));`);
+    } else if(t.t==='immune'){
+      i++;
+      const name=(toks[i]&&toks[i].t==='ident')?toks[i++].js:'__v';
+      if(toks[i]&&toks[i].r==='assign')i++;
+      const val=(toks[i]&&toks[i].t==='literal')?toks[i++].js:'"unknown"';
+      if(immuneVars.has(name)){
+        lines.push(`__out.push("⚡ SPELL NEGATED: ${name} is immune (LV8 rule) — reassignment blocked");`);
+      } else {
+        immuneVars.add(name);
+        lines.push(`const ${name} = ${val};`);
+      }
+    } else if((t.t==='det')&&toks[i+1]&&toks[i+1].t==='ident'&&toks[i+2]&&toks[i+2].r==='assign'){
+      const det=t;i++;
+      const name=toks[i++].js;i++;
+      const val=(toks[i]&&(toks[i].t==='literal'||toks[i].t==='ident'))?toks[i++].js:'0';
+      if(immuneVars.has(name)){
+        lines.push(`__out.push("⚡ SPELL NEGATED: ${name} is immune (LV8 rule)");`);
+      } else {
+        lines.push(`let ${name} = ${val};`);
+      }
+    } else if(t.r==='loop'){
+      i++;
+      const det=(toks[i]&&(toks[i].t==='det'||toks[i].t==='immune'))?toks[i++]:null;
+      const vn=(toks[i]&&toks[i].t==='ident')?toks[i++].js:'i';
+      if(toks[i]&&toks[i].r==='assign')i++;
+      const s=(toks[i]&&toks[i].t==='literal')?toks[i++].js:'0';
+      const e2=(toks[i]&&toks[i].t==='literal')?toks[i++].js:'8';
+      lines.push(`for(let ${vn}=${s};${vn}<${e2};${vn}++){`);
+    } else if(t.r==='if'){
+      i++;const cond=[];
+      while(i<toks.length&&toks[i].t!=='keyword')cond.push(toks[i++].js);
+      lines.push(`if(${cond.join(' ')}){`);
+    } else if(t.r==='else'){lines.push('} else {');i++;}
+      else if(t.r==='end'){lines.push('}');i++;}
+      else{i++;}
+  }
+  lines.push('return __out;');
+  return lines.join('\n');
+}
+
+function runCode(){
+  const src=document.getElementById('editor').value.trim();
+  if(!src){showOut('no cards in hand');return;}
+  const toks=tokenize(src);
+  renderToks(toks);
+  const js=compile(toks);
+  document.getElementById('js-body').textContent=js;
+  try{
+    const out=new Function(js)();
+    const prefix='𓅃 HORUS LV8 — duel log:\n──────────────────────\n';
+    showOut(prefix+(out.length?out.join('\n'):'(silent field)'));
+  }catch(e){
+    showOut('⚡ Runtime trap card activated:\n'+e.message,'err');
+  }
+  sw('out');
+}
+
+function showOut(t,c){const el=document.getElementById('out-body');el.textContent=t;el.className='output-body'+(c?' '+c:'');}
+
+function renderToks(toks){
+  const el=document.getElementById('tok-body');el.innerHTML='';
+  toks.forEach(t=>{
+    const d=document.createElement('div');d.className='tok-row';
+    const bc=t.t==='immune'?'b-immune':t.t==='det'?'b-det':t.t==='keyword'?'b-keyword':t.t==='op'?'b-op':t.t==='literal'?'b-literal':'b-ident';
+    const label=t.t==='immune'?'𓂀 immune (LV8)':t.t;
+    d.innerHTML=`<span class="tok-glyph">${t.g}</span><span class="badge ${bc}">${label}</span><span style="font-size:12px;color:var(--color-text-secondary)">${t.r}</span><span class="tok-val">${t.js||''}</span>`;
+    el.appendChild(d);
+  });
+}
+
+document.getElementById('ref-body').innerHTML=`𓅃 HORUS — Black Flame Dragon LV8
+card type: programming language
+attribute: DIVINE   level: ★★★★★★★★
+atk: ∞   def: ∞
+─────────────────────────────────
+EFFECT: This card cannot be affected
+by spell cards. Variables declared
+with 𓂀 (Eye of Horus) are CONST —
+all reassignment attempts are negated.
+
+SYNTAX:
+  print:  𓇳 [det] expr 𓅃
+  var:    𓈖 name 𓌻 value
+  const:  𓂀 name 𓌻 value  ← spell-immune
+  loop:   𓂋 𓈖 i 𓌻 0 8 ... 𓅓
+  if:     𓆑 cond ... 𓅓
+
+LORE:
+  Operators are spell cards.
+  Control flow is trap cards.
+  Types are determinatives (silent).
+  The cartouche 𓋹...𓍹 is a namespace.
+  Ra 𓇳 is stdout — source of all output.
+  Horus 𓅃 terminates every statement.
+  LV8 rule: 𓂀 vars cannot be reassigned.
+  ATK 3000 / DEF 2500 by default.`;
+
+loadEx('hello');
+</script>
